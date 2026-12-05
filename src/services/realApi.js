@@ -284,7 +284,7 @@ const isTokenAuthError = (error) => {
     'auth_token_invalid',
   ].includes(code);
 
-  return status === 401 || looksLikeTokenFailure;
+  return status === 401 || (status === 403 && looksLikeTokenFailure);
 };
 
 const wrapHttpError = (error) => {
@@ -401,7 +401,9 @@ http.interceptors.response.use(
           if (refreshStatus === 404) {
             refreshUnsupported = true;
           }
-          forceLogoutAndRedirect(SESSION_EXPIRED_REASON);
+          if ([401, 403].includes(refreshStatus)) {
+            forceLogoutAndRedirect(SESSION_EXPIRED_REASON);
+          }
           return Promise.reject(wrapHttpError(refreshError));
         }
       }
